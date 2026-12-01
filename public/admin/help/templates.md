@@ -39,6 +39,8 @@ Some of the most used:
 | `{PLAYLISTS}` | The song list, with vote or request buttons depending on the mode. |
 | `{JUKEBOX_QUEUE}` | The songs waiting to play. |
 | `{SHOW_BUTTONS}` | Buttons visitors press to run an effect on your show. See [Show Buttons](help:settings-show-buttons). |
+| `{HELP}` | Your questions and answers, each opening to show its answer. See [Help & FAQ](help:viewer-help-faq). |
+| `{HELP_BUTTON}` | A **Help & FAQ** button that opens the same questions in a pop-up. |
 
 > **Tip:** ShowPilot-Lite has no phone audio. A template from the full version of ShowPilot that uses `{LISTEN_BUTTON}` still works here: the placeholder just shows nothing.
 

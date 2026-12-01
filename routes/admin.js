@@ -216,7 +216,7 @@ router.put('/me/cockpit-layout', requireAdmin, (req, res) => {
   for (const t of layout) {
     const id = t && typeof t.id === 'string' ? t.id : '';
     const size = t && Number(t.size);
-    if (!/^[a-zA-Z][a-zA-Z0-9]{0,39}$/.test(id) && !/^cat:[^\u0000-\u001f]{1,80}$/.test(id)) {
+    if (!/^[a-zA-Z][a-zA-Z0-9]{0,39}$/.test(id) && !/^(cat|psa):[^\u0000-\u001f]{1,200}$/.test(id)) {
       return res.status(400).json({ error: 'Invalid tile id' });
     }
     if (![1, 2, 4].includes(size)) return res.status(400).json({ error: 'Invalid tile size' });
@@ -923,6 +923,30 @@ router.get('/stats', requireAdmin, (req, res) => {
     unreadMessages: require('../lib/visitor-messages').unreadCount(),
     pendingMessages: require('../lib/visitor-messages').pendingCount(), // waiting to go on the message wall
   });
+});
+
+// ---- PSAs page / Cockpit PSA tiles (Lite v0.5.141+, lib/psa-now.js) ----
+// GET → { psas, status }   status: { pending, last, showPlaying, support }
+router.get('/psas', requireAdmin, (req, res) => {
+  const psaNow = require('../lib/psa-now');
+  psaNow.attach(req.app.get('io'));
+  res.json({ psas: psaNow.list(), status: psaNow.status() });
+});
+// POST { name, when: 'now'|'next' } — name '' = the PSA that has gone longest without playing
+router.post('/psas/play', requireAdmin, (req, res) => {
+  const psaNow = require('../lib/psa-now');
+  psaNow.attach(req.app.get('io'));
+  const b = req.body || {};
+  const name = typeof b.name === 'string' ? b.name.slice(0, 300) : '';
+  const r = psaNow.request(name, b.when);
+  if (!r.ok) return res.status(r.code || 400).json({ error: r.error, status: psaNow.status() });
+  console.log(`[psa] ${req.user && req.user.username} sent "${r.status.pending.name}" (${b.when === 'now' ? 'play now' : 'play next'})`);
+  res.json(r);
+});
+router.post('/psas/cancel', requireAdmin, (req, res) => {
+  const psaNow = require('../lib/psa-now');
+  psaNow.attach(req.app.get('io'));
+  res.json(psaNow.cancel());
 });
 
 // ---- Show buttons (v0.5.124+, lib/show-buttons.js) ----

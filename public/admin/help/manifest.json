@@ -25,6 +25,7 @@
       "title": "Viewer page",
       "docs": [
         "viewer-editor",
+        "viewer-help-faq",
         "viewer-effects",
         "viewer-phone",
         "viewer-schedule",
@@ -222,6 +223,14 @@
       "file": "settings-show-buttons.md",
       "context": [
         "settings/show-buttons"
+      ]
+    },
+    "viewer-help-faq": {
+      "title": "Help & FAQ",
+      "area": "Viewer page",
+      "file": "viewer-help-faq.md",
+      "context": [
+        "viewer/help-faq"
       ]
     },
     "settings-app": {

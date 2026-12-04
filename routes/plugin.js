@@ -1152,7 +1152,8 @@ router.post('/sync-sequences', (req, res) => {
     return res.status(400).json({ error: 'sequences must be an array' });
   }
 
-  // For inserts: display_order defaults to sort_order so new sequences sort naturally.
+  // For inserts: display_order starts as sort_order, then lib/sequence-order
+  // places new songs (A–Z spot or end of the list, GitHub ShowPilotFPP/ShowPilot#112).
   // For updates: only touch sort_order (FPP index) + display_name. display_order is admin-owned.
   const upsert = db.prepare(`
     INSERT INTO sequences (name, display_name, artist, image_url, duration_seconds, visible, votable, jukeboxable, sort_order, display_order)
@@ -1229,7 +1230,14 @@ router.post('/sync-sequences', (req, res) => {
       inserted++;
     });
   });
+  // Where new songs go in the list (ShowPilotFPP/ShowPilot#112): see lib/sequence-order.js.
+  const seqOrder = require('../lib/sequence-order');
+  const orderSnap = seqOrder.snapshot(db);
   tx(sequences);
+  // A row adopted under its corrected name (mojibake fix) isn't new.
+  for (const r of renamed) if (r && r.to) orderSnap.names.add(r.to);
+  const placedNew = seqOrder.placeNew(db, orderSnap, [...firstAt.keys()]);
+  if (placedNew) console.log(`[sync] new sequence(s) placed ${placedNew === 'alphabetical' ? 'in A-Z order (the list is sorted A-Z)' : 'at the end of the list (custom order kept)'}`);
   if (renamed.length) console.log(`[sync] fixed garbled sequence name${renamed.length === 1 ? '' : 's'}: ${renamed.map((r) => `"${r.from}" -> "${r.to}"`).join(', ')}`);
 
   // Mark sequences no longer in the playlist inactive (v0.5.86+) — kept

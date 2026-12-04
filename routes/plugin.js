@@ -1237,7 +1237,8 @@ router.post('/sync-sequences', (req, res) => {
   // A row adopted under its corrected name (mojibake fix) isn't new.
   for (const r of renamed) if (r && r.to) orderSnap.names.add(r.to);
   const placedNew = seqOrder.placeNew(db, orderSnap, [...firstAt.keys()]);
-  if (placedNew) console.log(`[sync] new sequence(s) placed ${placedNew === 'alphabetical' ? 'in A-Z order (the list is sorted A-Z)' : 'at the end of the list (custom order kept)'}`);
+  if (placedNew) console.log(placedNew === 'resorted' ? '[sync] a song title changed; the A-Z list was sorted again'
+    : `[sync] new sequence(s) placed ${placedNew === 'alphabetical' ? 'in A-Z order (the list is sorted A-Z)' : 'at the end of the list (custom order kept)'}`);
   if (renamed.length) console.log(`[sync] fixed garbled sequence name${renamed.length === 1 ? '' : 's'}: ${renamed.map((r) => `"${r.from}" -> "${r.to}"`).join(', ')}`);
 
   // Mark sequences no longer in the playlist inactive (v0.5.86+) — kept
